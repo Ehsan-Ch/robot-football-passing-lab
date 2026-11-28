@@ -82,7 +82,12 @@ function update(){
 for(const id of ['scene','pressure','policy'])$(id).onchange=update;
 $('play').onclick=()=>{if(!running&&elapsed>=end)elapsed=0;run(!running);draw();};
 $('reset').onclick=()=>{run(false);elapsed=0;draw();};
-$('seek').oninput=()=>{run(false);elapsed=Number($('seek').value);draw();};
+$('seek').oninput=()=>{
+  run(false);
+  const position=Number($('seek').value);
+  elapsed=end-position<1e-9?end:position;
+  draw();
+};
 $('export').onclick=()=>{
   const lines=['situation,pressure,policy,receiver,distance_m,uninterrupted_arrival_s,min_margin_s,interception_s,completed',
     ...result.candidates.map(p=>[$('scene').value,$('pressure').value,$('policy').value,names[p.index],p.length,p.arrival??'',p.margin,p.intercept?.time??'',p.success].join(','))];
